@@ -5,11 +5,82 @@
            docs/print/tracker.html, docs/print/cards.html, docs/print/books.html
    Edit TOY-AND-STUDY-PLAN.md / WEEKLY-PLAN-YEAR1.md / FRIDGE-CHECKLIST.md /
    SHOPPING-LIST.md / cards.json / books.json, run this, commit, push → Pages updates.
+
+   Also runs the schema validation from check_site.py before generating anything —
+   a broken cards.json/books.json stops the build with a clear error instead of
+   shipping a half-broken site.
 """
-import json, os, re, shutil
+import json, os, re, shutil, sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+
+# --- one-time identity constants (the site is for this one child) ---
+DOB = '2026-01-11'        # Ḥanzalā's date of birth (11 Jan 2026)
+PLAN_START = '2026-09-05'  # Week 1 of WEEKLY-PLAN-YEAR1.md (5 September 2026)
+
+_MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+
+def dob_short():
+    """DOB as '11 Jan 2026' — derived from DOB, so the page footers can never drift from it."""
+    y, m, d = int(DOB[:4]), int(DOB[5:7]), int(DOB[8:])
+    return '%d %s %d' % (d, _MONTHS_SHORT[m - 1], y)
+
 def read(p): return open(os.path.join(ROOT, p), encoding='utf-8').read()
+
+def esc(s):
+    return str(s).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
+def validate_cards(cards):
+    """Return a list of problems (empty = OK)."""
+    problems = []
+    if not isinstance(cards, list):
+        return ['cards.json is not a list']
+    seen = set()
+    for i, c in enumerate(cards):
+        label = 'card %d (%s)' % (i + 1, c.get('title', '?') if isinstance(c, dict) else '?')
+        if not isinstance(c, dict):
+            problems.append('%s: not an object' % label); continue
+        for k in ('cat', 'title', 'ar', 'ur', 'en', 'act', 'age'):
+            v = c.get(k)
+            if not isinstance(v, str) or not v.strip():
+                problems.append('%s: missing/empty "%s"' % (label, k))
+        if c.get('title') in seen:
+            problems.append('%s: duplicate title "%s"' % (label, c['title']))
+        seen.add(c.get('title'))
+    return problems
+
+def validate_books(books):
+    """Return a list of problems (empty = OK)."""
+    problems = []
+    if not isinstance(books, list):
+        return ['books.json is not a list']
+    seen_ids = set()
+    for i, b in enumerate(books):
+        label = 'book %d (%s)' % (i + 1, b.get('title', '?') if isinstance(b, dict) else '?')
+        if not isinstance(b, dict):
+            problems.append('%s: not an object' % label); continue
+        bid = b.get('id')
+        if not isinstance(bid, str) or not re.fullmatch(r'[a-z0-9-]+', bid or ''):
+            problems.append('%s: id must be lowercase-letters/numbers/hyphens (got %r)' % (label, bid))
+        elif bid in seen_ids:
+            problems.append('%s: duplicate id "%s"' % (label, bid))
+        if bid: seen_ids.add(bid)
+        for k in ('emoji', 'title', 'sub'):
+            if not isinstance(b.get(k), str) or not b[k].strip():
+                problems.append('%s: missing/empty "%s"' % (label, k))
+        words = b.get('words')
+        if not isinstance(words, list) or len(words) != 6:
+            problems.append('%s: expected exactly 6 words, got %s' % (label, len(words) if isinstance(words, list) else type(words).__name__))
+        else:
+            for j, w in enumerate(words):
+                wlabel = '%s word %d' % (label, j + 1)
+                if not isinstance(w, dict):
+                    problems.append('%s: not an object' % wlabel); continue
+                for k in ('emoji', 'en', 'ar', 'ur', 'say', 'deen'):
+                    v = w.get(k)
+                    if not isinstance(v, str) or not v.strip():
+                        problems.append('%s: missing/empty "%s"' % (wlabel, k))
+    return problems
 
 def md2html(md):
     md = md.replace('\r', '')
@@ -70,10 +141,6 @@ def safe(html_text):
     return html_text.replace('</', '<\\/')
 
 
-def esc(s):
-    return s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
-
-
 def gen_books(books):
     """docs/print/books.html — printable First-Words mini-book collection.
     Each book = cover + 6 word pages + back page = 8 quarter-pages = 2 A4 sheets.
@@ -86,8 +153,8 @@ def gen_books(books):
         pgs = []
         # cover
         pgs.append('<div class="pg cover"><div class="c-emoji">%s</div><div class="c-collection">Ḥanzalā — My First Words · My First Books</div>'
-                   '<div class="c-title">%s</div><div class="c-sub">%s</div><div class="c-name">for Ḥanzalā · b. 11 Jan 2026</div></div>'
-                   % (b['emoji'], esc(b['title']), esc(b['sub'])))
+                   '<div class="c-title">%s</div><div class="c-sub">%s</div><div class="c-name">for Ḥanzalā · b. %s</div></div>'
+                   % (b['emoji'], esc(b['title']), esc(b['sub']), dob_short()))
         for w in b['words']:
             pageno += 1
             pgs.append('<div class="pg"><div class="emoji">%s</div><div class="ar">%s</div><div class="ur">%s</div>'
@@ -141,8 +208,15 @@ def gen_books(books):
 def main():
     cards = json.loads(read('cards.json'))
     books = json.loads(read('books.json'))
+
+    problems = validate_cards(cards) + validate_books(books)
+    if problems:
+        lines = ['build_docs.py: refusing to rebuild — fix these first:'] + ['  ✗ ' + p for p in problems]
+        sys.exit('\n'.join(lines))
+
     site = {
-        'dob': '2026-01-11',
+        'dob': DOB,
+        'planStart': PLAN_START,
         'name': 'Ḥanzalā',
         'weeks': md2html(read('WEEKLY-PLAN-YEAR1.md')),
         'plan':  md2html(read('TOY-AND-STUDY-PLAN.md')),
@@ -165,8 +239,8 @@ def main():
     for n, c in enumerate(cards, 1):
         body += ('  <div class="card"><div class="top"><span class="cat">%s</span><span class="age">from %s</span></div>'
                  '<div class="ttl">%s</div><div class="ar">%s</div><div class="ur">%s</div><div class="en">%s</div>'
-                 '<div class="act"><b>Do:</b> %s</div><div class="foot">Ḥanzalā · b. 11 Jan 2026 · card %d/%d</div></div>\n') % (
-            c['cat'], c['age'], c['title'], c['ar'], c['ur'], c['en'], c['act'], n, len(cards))
+                 '<div class="act"><b>Do:</b> %s</div><div class="foot">Ḥanzalā · b. %s · card %d/%d</div></div>\n') % (
+            esc(c['cat']), esc(c['age']), esc(c['title']), esc(c['ar']), esc(c['ur']), esc(c['en']), esc(c['act']), dob_short(), n, len(cards))
     css = read('docs_src/cards_print.css')
     page = ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
