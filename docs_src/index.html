@@ -97,7 +97,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--mut);font-
 <body>
 <header>
   <div class="bar">
-    <div class="brand"><span class="k">🕌</span><span id="brandName">Ḥanzalā <small style="font-weight:400;color:var(--mut)">· born 11 Jan 2026</small></span></div>
+    <div class="brand"><span class="k">🕌</span><span>Ḥanzalā <small id="brandDob" style="font-weight:400;color:var(--mut)">· born 11 January 2026</small></span></div>
     <nav id="nav" class="noprint"></nav>
   </div>
 </header>
@@ -115,11 +115,23 @@ footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--mut);font-
       <a class="btn gh" href="print/cards.html">Printable cards (A4 landscape)</a>
       <button class="btn gh" onclick="window.print()">🖨 Print this page</button>
     </div>
+    <div class="tools noprint" style="align-items:center;gap:8px">
+      <span style="font-size:12.5px;color:var(--mut)">Prayer times:</span>
+      <b id="cityLabel" style="font-size:13px"></b>
+      <button class="btn gh" id="cityEdit" style="font-size:12px;padding:6px 11px">Change city</button>
+      <span id="prayHint" style="font-size:11.5px;color:var(--gold)"></span>
+    </div>
+    <div class="tools noprint" id="cityEditor" style="display:none;align-items:center;gap:8px">
+      <input id="cityInput" type="text" placeholder="City" autocomplete="off" style="padding:6px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;width:150px">
+      <input id="countryInput" type="text" placeholder="Country" autocomplete="off" style="padding:6px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;width:150px">
+      <button class="btn" id="citySave">Save</button>
+      <button class="btn gh" id="cityCancel">Cancel</button>
+    </div>
   </div>
   <div class="card hidden" id="prayBox">
     <h3 style="margin-top:0">Today's prayers <small style="font-weight:400;color:var(--mut);font-size:12px" id="prayLoc"></small></h3>
     <div class="kpis" id="pray"></div>
-    <p style="font-size:12px;color:var(--mut)">Times fetched from api.aladhan.com; change the city in the code comment. Nothing else leaves your device — if you're offline this box simply stays hidden. <b id="nextPray"></b></p>
+    <p style="font-size:12px;color:var(--mut)">Prayer times are fetched live from api.aladhan.com — your city is sent with the request (change it in the Home card above; it is saved on this device). Ticks and typed notes never leave your device. If you're offline this box simply stays hidden. <b id="nextPray"></b></p>
   </div>
   <div class="card" id="fridge"></div>
 </section>
@@ -127,6 +139,8 @@ footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--mut);font-
 <section id="s-toys"><div class="card"><div id="planBody"></div></div></section>
 <section id="s-shop"><div class="card"><div id="shopBody"></div></div></section>
 <section id="s-track">
+  <!-- Mini live tick list: a quick subset of the milestone lists in printable/tracker.html, which is the
+       authoritative tracker (13 age bands, also edited by hand). Both tick sets persist on this device. -->
   <div class="card">
     <h2 style="margin-top:0">Tick where you are — saved in this browser</h2>
     <p style="font-size:13px;color:var(--mut)">Quick live version (ticks persist on this device). The full printable tracker — milestones 7→60 months, the ḥifẓ table, the revision rota, yearly record pages and the health log — is at <a href="print/tracker.html">print/tracker.html</a>.</p>
@@ -148,9 +162,9 @@ footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--mut);font-
   <div class="card">
     <h2 style="margin-top:0">Printables, PDF &amp; deploying</h2>
     <ul>
-      <li><b><a href="print/tracker.html">print/tracker.html</a></b> — Growth · Deen · Ḥifẓ tracker, A4 <b>portrait</b>, ~400 auto-saving tick-boxes (the page counts them for you), one-click <i>Save as PDF</i>.</li>
+      <li><b><a href="print/tracker.html">print/tracker.html</a></b> — Growth · Deen · Ḥifẓ tracker, A4 <b>portrait</b>, auto-saving tick-boxes (the page counts them live), one-click <i>Save as PDF</i>.</li>
       <li><b><a href="print/cards.html">print/cards.html</a></b> — 56 flashcards, A4 <b>landscape</b>, 8 per sheet, cut on the dashed line.</li>
-      <li>Plain-text sources, if you prefer them: <code>../WEEKLY-PLAN-YEAR1.md</code>, <code>../TOY-AND-STUDY-PLAN.md</code>, <code>../FRIDGE-CHECKLIST.md</code>, <code>../cards.json</code>.</li>
+      <li>Plain-text sources, if you prefer them: <a href="https://github.com/Kyabtao/Hanzala/blob/main/WEEKLY-PLAN-YEAR1.md" target="_blank" rel="noopener">WEEKLY-PLAN-YEAR1.md</a> · <a href="https://github.com/Kyabtao/Hanzala/blob/main/TOY-AND-STUDY-PLAN.md" target="_blank" rel="noopener">TOY-AND-STUDY-PLAN.md</a> · <a href="https://github.com/Kyabtao/Hanzala/blob/main/FRIDGE-CHECKLIST.md" target="_blank" rel="noopener">FRIDGE-CHECKLIST.md</a> · <a href="https://github.com/Kyabtao/Hanzala/blob/main/SHOPPING-LIST.md" target="_blank" rel="noopener">SHOPPING-LIST.md</a> · <a href="https://github.com/Kyabtao/Hanzala/blob/main/cards.json" target="_blank" rel="noopener">cards.json</a> · <a href="https://github.com/Kyabtao/Hanzala/blob/main/books.json" target="_blank" rel="noopener">books.json</a></li>
     </ul>
     <h4>Put this on GitHub Pages (no build step, no dependencies)</h4>
 <pre>Repo → Settings → Pages → Source: <b>Deploy from a branch</b>
@@ -197,13 +211,42 @@ el('planBody').innerHTML=SITE.plan||'';
 el('shopBody').innerHTML=SITE.shop||'';
 el('fridge').innerHTML=SITE.fridge||'';
 
+/* ---------- kitchen fridge ticks (persist on this device) ---------- */
+(function(){
+  var host=el('fridge'); if(!host) return;
+  var ticks=host.querySelectorAll('.tick'); if(!ticks.length) return;
+  var KEY='hanzala-fridge-v1', S={};
+  try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  ticks.forEach(function(t,i){t.setAttribute('data-k','f'+i);});
+  function paint(){ticks.forEach(function(t){t.classList.toggle('on',!!S[t.getAttribute('data-k')]);});}
+  paint();
+  ticks.forEach(function(t){
+    t.addEventListener('click',function(){
+      var k=t.getAttribute('data-k');
+      S[k]=!S[k]; if(!S[k]) delete S[k];
+      try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+      t.classList.toggle('on',!!S[k]);
+    });
+  });
+  var rst=mk('button','btn gh','Reset fridge ticks');
+  rst.style.cssText='margin-top:10px;font-size:12px;padding:4px 10px;border-radius:16px;';
+  rst.addEventListener('click',function(){
+    if(confirm('Reset these fridge ticks?')){S={};try{localStorage.removeItem(KEY)}catch(e){}paint();}
+  });
+  host.appendChild(rst);
+})();
+
 /* ---------- age, hijri, kpis ---------- */
 var dob=new Date((SITE.dob||'2026-01-11')+'T00:00:00'), now=new Date();
-var PLAN_START=new Date('2026-09-05T00:00:00'); // Week 1 of WEEKLY-PLAN-YEAR1.md
+var PLAN_START=new Date((SITE.planStart||'2026-09-05')+'T00:00:00'); // Week 1 of WEEKLY-PLAN-YEAR1.md (set in build_docs.py)
 var days=Math.floor((now-dob)/864e5), wk=Math.max(1,Math.floor((now-PLAN_START)/864e5/7)+1);
 var m=(now.getFullYear()-dob.getFullYear())*12+(now.getMonth()-dob.getMonth());
 if(now.getDate()<dob.getDate()) m--;
-el('ageLine').innerHTML='Today is <b>'+now.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'</b> — he is <b>'+m+' months</b> old ('+days+' days, week <b>'+wk+'</b> of the 52). Born 11 January 2026.';
+var dobStr=dob.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+el('brandDob').textContent='· born '+dobStr;
+var _mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+try{document.title='Ḥanzalā — Growth & Dīn Plan · b. '+dob.getDate()+' '+_mon[dob.getMonth()]+' '+dob.getFullYear()}catch(e){}
+el('ageLine').innerHTML='Today is <b>'+now.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'</b> — he is <b>'+m+' months</b> old ('+days+' days, week <b>'+wk+'</b> of the 52). Born <b>'+dobStr+'</b>.';
 var focus = m<12?'0–12 months':(m<24?'12–24 months':(m<36?'2–3 years':(m<60?'3–5 years':'6–10 years')));
 var nb=new Date(now.getFullYear(),0,11); if(nb<now) nb.setFullYear(now.getFullYear()+1);
 var untilB=Math.floor((nb-now)/864e5);
@@ -212,50 +255,86 @@ var untilB=Math.floor((nb-now)/864e5);
 try{
   var hj=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(now);
   var box=el('hijriNote'); box.classList.remove('hidden');
-  box.innerHTML='<b>Hijri today:</b> '+hj+'. &nbsp;Circle: Ramaḍān ≈ 8 Feb 2027 · ʿĪd al-Fiṭr ≈ 9–10 Mar 2027 · ʿArafah/ʿĪd al-Aḍḥā ≈ 15–16 May 2027 · 1 Muharram ≈ 6 Jun 2027 · ʿĀshūrāʾ ≈ 15 Jun 2027 · Mawlid ≈ 15 Aug 2027 — and follow your local moon sighting, all of these are ±1 day. <i>(The Hijri date shown here is the Umm al-Qura calculation; your local sighting can be 1–2 days behind.)</i>';
+  box.innerHTML='<b>Hijri today:</b> '+hj+' — a date from the Umm al-Qura calculation (local sightings can be ±1–2 days). The 13 key dates of this year are in the <b>52-Week Plan</b> tab — every one of them is a planning date, not a decree.';
 }catch(e){}
 
 /* ---------- prayer times (optional, silently skipped offline) ---------- */
-var CITY='Delhi', COUNTRY='India', METHOD=2; // ← change for your city
-fetch('https://api.aladhan.com/v1/timingsByCity?city='+CITY+'&country='+COUNTRY+'&method='+METHOD)
-.then(function(r){return r.json()})
-.then(function(j){
-  var t=j&&j.data&&j.data.timings; if(!t) return;
-  el('prayBox').classList.remove('hidden');
-  el('prayLoc').textContent='· '+CITY+', '+COUNTRY+' (Umm al-Qura); edit CITY in docs_src/index.html';
-  var nowM=now.getHours()*60+now.getMinutes(), next=null;
-  ['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'].forEach(function(n){
-    var v=(t[n]||'00:00').split(':'), mins=(+v[0])*60+(+v[1]);
-    if(!next&&mins>nowM) next=n;
-    el('pray').appendChild(mk('div','kpi','<span>'+n+'</span><b>'+(t[n]||'—')+'</b>'));
-  });
-  el('nextPray').textContent = next ? ('Next: '+next+' — the 10-minute Qurʾān + duʿāʾ-on-his-head window.') : 'Night: recite the 3 Qul over him and make duʿāʾ for him by name.';
-}).catch(function(){});
+// Local override, persisted on this device: a parent can change the city in the
+// Home card without editing the code. Defaults to Delhi, India (Umm al-Qura).
+var METHOD=2;
+function loadCity(){
+  try{var c=JSON.parse(localStorage.getItem('hanzala-city-v1')||'null');
+    if(c&&typeof c.city==='string'&&c.city.trim()&&typeof c.country==='string'&&c.country.trim()) return {city:c.city.trim(),country:c.country.trim()};
+  }catch(e){}
+  return {city:'Delhi',country:'India'};
+}
+var CITY=loadCity();
+function paintCityLabel(){el('cityLabel').textContent=CITY.city+', '+CITY.country;}
+function fetchPrayers(quiet){
+  // Guard the whole fetch: a browser without fetch, or a blocked request, must never
+  // stop the cards/tracker from booting (see the pills and cards-tab below).
+  if(!(typeof fetch === 'function')){ if(!quiet) el('prayHint').textContent='No fetch in this browser — times stay hidden.'; return; }
+  el('pray').innerHTML='';
+  fetch('https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(CITY.city)+'&country='+encodeURIComponent(CITY.country)+'&method='+METHOD)
+    .then(function(r){return r.json()})
+    .then(function(j){
+      var t=j&&j.data&&j.data.timings; if(!t){ if(!quiet) el('prayHint').textContent='The API returned no timings.'; return; }
+      el('prayBox').classList.remove('hidden');
+      el('prayLoc').textContent='· '+CITY.city+', '+CITY.country+' (Umm al-Qura)';
+      el('prayHint').textContent='';
+      var nowM=now.getHours()*60+now.getMinutes(), next=null;
+      ['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'].forEach(function(n){
+        var v=(t[n]||'00:00').split(':'), mins=(+v[0])*60+(+v[1]);
+        if(!next&&mins>nowM) next=n;
+        el('pray').appendChild(mk('div','kpi','<span>'+n+'</span><b>'+(t[n]||'—')+'</b>'));
+      });
+      el('nextPray').textContent = next ? ('Next: '+next+' — the 10-minute Qurʾān + duʿāʾ-on-his-head window.') : 'Night: recite the 3 Qul over him and make duʿāʾ for him by name.';
+    }).catch(function(){ if(!quiet) el('prayHint').textContent='Could not fetch prayer times — offline? Check the city spelling.'; });
+}
+function showEditor(open){
+  var ed=el('cityEditor'); ed.style.display=open?'flex':'none';
+  if(open){ el('cityInput').value=CITY.city; el('countryInput').value=CITY.country; el('cityInput').focus(); }
+}
+el('cityEdit').addEventListener('click',function(){showEditor(el('cityEditor').style.display==='none');});
+el('cityCancel').addEventListener('click',function(){showEditor(false);});
+el('citySave').addEventListener('click',function(){
+  var c=el('cityInput').value.trim(), co=el('countryInput').value.trim();
+  if(!c){ el('prayHint').textContent='Type a city name.'; return; }
+  CITY={city:c,country:co||'India'};
+  try{localStorage.setItem('hanzala-city-v1',JSON.stringify(CITY))}catch(e){}
+  paintCityLabel(); showEditor(false);
+  fetchPrayers(false);
+});
+paintCityLabel();
+fetchPrayers(true);
 
 /* ---------- jump pills to the right month ---------- */
 (function(){
+  // Only the 12 Month h3s get jump-pills (the plan’s other h3s are skipped).
   var heads=document.querySelectorAll('#weeksBody h3'), bar=el('jump');
   var monthIdx=Math.max(1,Math.min(12,Math.ceil(wk/4))); // Month 1 = plan weeks 1–4
-  Array.prototype.forEach.call(heads,function(h,i){
+  Array.prototype.forEach.call(heads,function(h){
     var num=(h.textContent.match(/Month\s*(\d+)/)||[])[1];
-    var b=mk('button','pill'+(num&&+num===monthIdx?' on':''),(num?('Month '+num):h.textContent.slice(0,16)));
+    if(!num) return;
+    var b=mk('button','pill'+(+num===monthIdx?' on':''),'Month '+num);
     b.onclick=function(){
-      Array.prototype.forEach.call(bar.children,function(x){x.classList&&x.classList.remove('on')});
+      Array.prototype.forEach.call(bar.querySelectorAll('.pill'),function(x){x.classList.remove('on')});
       b.classList.add('on');
       if(h.scrollIntoView) h.scrollIntoView({behavior:'smooth',block:'start'});
     };
     bar.appendChild(b);
   });
-  if(bar.children.length) bar.insertBefore(mk('span','','<span style="font-size:12px;color:var(--mut);align-self:center">You are here:</span>'),bar.firstChild);
+  if(bar.querySelectorAll('.pill').length) bar.insertBefore(mk('span','','<span style="font-size:12px;color:var(--mut);align-self:center">You are here:</span>'),bar.firstChild);
 })();
 
 /* ---------- cards tab ---------- */
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 (function(){
   var f=el('filters'), grid=el('fcGrid');
   el('cardsHead').textContent='Flashcards — '+CARDS.length+' cards · Arabic · Urdu · English';
   var cats=[]; CARDS.forEach(function(c){if(cats.indexOf(c.cat)<0)cats.push(c.cat)});
   function pill(label,key){
-    var b=mk('button','pill'+(key==='all'?' on':''),label);
+    var b=mk('button','pill'+(key==='all'?' on':''),esc(label));
     b.onclick=function(){Array.prototype.forEach.call(f.querySelectorAll('.pill'),function(x){x.classList.remove('on')});b.classList.add('on');render(key)};
     f.appendChild(b);
   }
@@ -263,9 +342,9 @@ fetch('https://api.aladhan.com/v1/timingsByCity?city='+CITY+'&country='+COUNTRY+
     grid.innerHTML='';
     CARDS.filter(function(c){return key==='all'||c.cat===key}).forEach(function(c){
       var d=mk('div','fc');
-      d.innerHTML='<div class="t"><span>'+c.cat+'</span><span>from '+c.age+'</span></div>'+
-        '<div class="ttl">'+c.title+'</div><div class="ar">'+c.ar+'</div><div class="ur">'+c.ur+'</div>'+
-        '<div class="en">'+c.en+'</div><div class="do"><b>Do:</b> '+c.act+'</div>'+
+      d.innerHTML='<div class="t"><span>'+esc(c.cat)+'</span><span>from '+esc(c.age)+'</span></div>'+
+        '<div class="ttl">'+esc(c.title)+'</div><div class="ar">'+esc(c.ar)+'</div><div class="ur">'+esc(c.ur)+'</div>'+
+        '<div class="en">'+esc(c.en)+'</div><div class="do"><b>Do:</b> '+esc(c.act)+'</div>'+
         '<div class="back"><b>How:</b> one card a week · say it while doing the action · 5–10× a day · no testing below age 2. '+
         'For a 2½-year-old, flip it and ask him to point at the Arabic.</div>';
       d.onclick=function(){d.classList.toggle('flip')};

@@ -12,7 +12,7 @@ The next agent session (or you at a laptop) turns them into the real manuals, re
      - book changes         →  books.json
      - plan changes         →  WEEKLY-PLAN-YEAR1.md / TOY-AND-STUDY-PLAN.md / FRIDGE-CHECKLIST.md
      - buy-list changes     →  SHOPPING-LIST.md
-3. Rebuild:       python3 build_docs.py
+3. Rebuild+verify: python3 check_site.py   (build_docs.py + the audit checks)
 4. Publish:       git add -A && git commit -m "update from notes" && git push origin main
                   → GitHub Pages updates itself in ~1 minute
 ```
@@ -35,4 +35,4 @@ The next agent session (or you at a laptop) turns them into the real manuals, re
 | the one-page fridge sheet | `FRIDGE-CHECKLIST.md` |
 | the shopping list (Meesho-style buys) | `SHOPPING-LIST.md` |
 
-Then always: `python3 build_docs.py` → commit → push. The `docs/` folder is generated — **never edit it by hand**.
+Then always: `python3 check_site.py` → commit → push. The `docs/` folder is generated — **never edit it by hand**.

@@ -8,7 +8,7 @@
 
 ## Done checklist (the person/agent applying this ticks these)
 - [ ] applied to the right source file (see updates/README.md table)
-- [ ] `python3 build_docs.py` run with no errors
+- [ ] `python3 check_site.py` run with no errors
 - [ ] previewed in browser
 - [ ] committed + pushed
 - [ ] this file moved to `updates/done/`
